@@ -36,11 +36,11 @@ check 1-3-4      cpu_capacity 4 1024 700 700 700 300 300 300 300
 check 1-3-4-freq cpufreq/cpuinfo_max_freq 4 3200000 2400000 2400000 2400000 1800000 1800000 1800000 1800000
 # classic 4+4
 check 4-4        cpu_capacity 4 1024 1024 1024 1024 450 450 450 450
-# Galaxy Note 9: Exynos 9810 (4x M3 2.704 GHz + 4x A55 1.794 GHz) and Snapdragon 845
+# android-phone-1 class (SM-N960 family): Exynos 9810 (4x M3 2.704 GHz + 4x A55 1.794 GHz) and Snapdragon 845
 # (4x 2.8032 + 4x 1.7664 GHz); the capacities are illustrative, not read from a device
-check note9-9810-freq cpufreq/cpuinfo_max_freq 4 1794000 1794000 1794000 1794000 2704000 2704000 2704000 2704000
-check note9-9810-cap  cpu_capacity 4 389 389 389 389 1024 1024 1024 1024
-check note9-845-freq  cpufreq/cpuinfo_max_freq 4 1766400 1766400 1766400 1766400 2803200 2803200 2803200 2803200
+check exynos9810-freq cpufreq/cpuinfo_max_freq 4 1794000 1794000 1794000 1794000 2704000 2704000 2704000 2704000
+check exynos9810-cap  cpu_capacity 4 389 389 389 389 1024 1024 1024 1024
+check sdm845-freq  cpufreq/cpuinfo_max_freq 4 1766400 1766400 1766400 1766400 2803200 2803200 2803200 2803200
 # a big core hotplugged off (its cpufreq/ is gone): the 3 online big cores
 check offline-big     cpufreq/cpuinfo_max_freq 3 1794000 1794000 1794000 1794000 2704000 - 2704000 2704000
 # one unreadable file: the other cores still count
