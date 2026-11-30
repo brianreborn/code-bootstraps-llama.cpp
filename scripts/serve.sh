@@ -41,7 +41,7 @@ WORKDIR=${WORKDIR:-$ROOT/workspace}
 THREADS=${THREADS:-auto}
 THREADS_BATCH=${THREADS_BATCH:-auto}
 GPU_LAYERS=${GPU_LAYERS:-auto}
-REPACK=${REPACK:-on}
+REPACK=${REPACK:-auto}
 LOAD_MODE=${LOAD_MODE-}
 LOCALE=${LOCALE:-auto}
 LANGUAGE_MODE=${LANGUAGE_MODE:-native}
@@ -308,6 +308,24 @@ if [ -n "$LOAD_MODE" ]; then
   ov_set coder.load-mode "$LOAD_MODE"
   ov_set decision.load-mode "$LOAD_MODE"
 fi
+if [ "$REPACK" = auto ]; then
+  if { [ "$MEM_MB" -gt 0 ] && [ "$MEM_MB" -lt 32768 ]; } || { [ "$AVAIL_MB" -gt 0 ] && [ "$AVAIL_MB" -lt 24576 ]; }; then
+    REPACK=off
+  else
+    REPACK=on
+  fi
+fi
+for rp_role in general coder decision; do
+  case $rp_role in
+    general) rp_v=${REPACK_GENERAL:-} ;;
+    coder)   rp_v=${REPACK_CODER:-} ;;
+    *)       rp_v=${REPACK_DECISION:-} ;;
+  esac
+  case $rp_v in
+    off|0|false|no) ov_set "$rp_role.no-repack" true ;;
+    on|1|true|yes)  ov_set "$rp_role.repack" 1 ;;
+  esac
+done
 if [ "$TOOLS" = auto ]; then
   TOOLS=full
 fi
