@@ -1,97 +1,97 @@
 {
-  "_comment": "Official ggml-org llama.cpp v1.0.0 release binaries, published on nightly tag b12359 (commit b1b770d90d94cad9e9ea5b993bdbc383a522fb28, the same commit as tag v1.0.0; matches config/llama-pin.env). sha256 and byte counts are copied from the GitHub release API and the ubuntu-x64 CPU archive was re-hashed locally. The source checkout/archive is pinned to brianreborn/llama.cpp branch cursor/v1.0.0-familia-3e4f (merge of v1.0.0 that keeps the fork patches); this tracking fork does not publish binary releases. The web UI is embedded in llama-server. Building from source (scripts/build-*.sh) remains available for platforms or variants not listed. The upstream Android archive is intentionally not used because it disables subprocess support required by router mode and server tools; Termux builds the pinned fork source instead.",
-  "tag": "b12359",
-  "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
-  "published_at": "2026-11-13T10:21:06Z",
-  "base_url": "https://github.com/ggml-org/llama.cpp/releases/download/b12359/",
+  "_comment": "Official ggml-org llama.cpp v1.1.1 release binaries, published on nightly tag b12977 (commit 1579b02545274244eb159d204218d8dfab37baf0; matches config/llama-pin.env upstream base). sha256 and byte counts are copied from the GitHub release API. The source checkout/archive is pinned to brianreborn/llama.cpp merge commit f1ede44c26dfe03518d9e5502d28daa03653bf61, which preserves the fork patches; the tracking fork does not publish binary releases. The web UI is embedded in llama-server. Building from source (scripts/build-*.sh) remains available for platforms or variants not listed. The upstream Android archive is intentionally not used because it disables subprocess support required by router mode and server tools; Termux builds the pinned fork source instead.",
+  "tag": "b12977",
+  "commit": "1579b02545274244eb159d204218d8dfab37baf0",
+  "published_at": "2026-12-04T07:46:23Z",
+  "base_url": "https://github.com/ggml-org/llama.cpp/releases/download/b12977/",
   "assets": [
     {
       "platform": "linux-x64",
       "variant": "cpu",
-      "file": "llama-b12359-bin-ubuntu-x64.tar.gz",
-      "sha256": "0bc1f091e8916102b6d8f2cf944233a620e90a0f856c72d0ce41150c65c2e72e",
-      "bytes": 23311084,
-      "note": "glibc 2.34+, needs libgomp1, libssl3, zlib, libzstd (Ubuntu 22.04+ / Debian 12+); all x86 CPU variants, picked at run time"
+      "file": "llama-b12977-bin-ubuntu-x64.tar.gz",
+      "sha256": "59087e9af2e630a53bc41949c297b69a34d8c2b5aa6b60e1aa1fe11804d0a76b",
+      "bytes": 23770604,
+      "note": "Ubuntu x64 CPU release"
     },
     {
       "platform": "linux-x64",
       "variant": "vulkan",
-      "file": "llama-b12359-bin-ubuntu-vulkan-x64.tar.gz",
-      "sha256": "19b60f00395a3f4954e46a5037695bc1d843404fc9d3124f82a612ecd8fbe9f0",
-      "bytes": 36153377,
+      "file": "llama-b12977-bin-ubuntu-vulkan-x64.tar.gz",
+      "sha256": "0c594d3959fc30b3bec61f7a6a488552bc78d97f3793ebd9e96400a4c168381a",
+      "bytes": 36505403,
       "note": "needs a Vulkan driver (libvulkan1)"
     },
     {
       "platform": "linux-x64",
       "variant": "cuda-12",
-      "file": "llama-b12359-bin-ubuntu-cuda-12.8-x64.tar.gz",
-      "sha256": "50c937bec5bbd9f74c99138034f7403283ee21f1943f2429d7b1e4c079eafc11",
-      "bytes": 199223370,
-      "extra_file": "cudart-llama-b12359-bin-ubuntu-cuda-12.8-x64.tar.gz",
-      "extra_sha256": "75a12d227f44a391608992329241765343bd143ee9445b90dc62e154ee726e5d",
-      "extra_bytes": 594371571,
+      "file": "llama-b12977-bin-ubuntu-cuda-12.8-x64.tar.gz",
+      "sha256": "894a5a682bf6dd95782b2f3225da8eb042ec99dc1d934b0d6d8ac1088a2b9ef9",
+      "bytes": 229754183,
+      "extra_file": "cudart-llama-b12977-bin-ubuntu-cuda-12.8-x64.tar.gz",
+      "extra_sha256": "55bdcd57443b431f9397a7256dc9d292ceb9b001e452405be0d72662bc948964",
+      "extra_bytes": 594373580,
       "note": "NVIDIA driver for CUDA 12.8; CUDA runtime in extra_file"
     },
     {
       "platform": "linux-x64",
       "variant": "cuda-13",
-      "file": "llama-b12359-bin-ubuntu-cuda-13.5-x64.tar.gz",
-      "sha256": "9440f417615bed0e191acef03bff0249117d2be74335358265a6d28475a9baf0",
-      "bytes": 178419847,
-      "extra_file": "cudart-llama-b12359-bin-ubuntu-cuda-13.5-x64.tar.gz",
-      "extra_sha256": "976a9146bb8a487a6ea701224d7fb14b05e494ab3c8f5c1799ffc4e5805d640c",
-      "extra_bytes": 444078822,
+      "file": "llama-b12977-bin-ubuntu-cuda-13.5-x64.tar.gz",
+      "sha256": "2681e4e0c6ce86cd6ff90130b830a8afbeeb8da66ecb31003c22fd9b3e12b043",
+      "bytes": 233670050,
+      "extra_file": "cudart-llama-b12977-bin-ubuntu-cuda-13.5-x64.tar.gz",
+      "extra_sha256": "3be25df1d65371c4d7bba014ed12b8c4f2fcc557c3df2202b781503b6b876ba2",
+      "extra_bytes": 444080262,
       "note": "NVIDIA driver for CUDA 13.5; CUDA runtime in extra_file"
     },
     {
       "platform": "linux-arm64",
       "variant": "cpu",
-      "file": "llama-b12359-bin-ubuntu-arm64.tar.gz",
-      "sha256": "dc7aa17a67884619b7223870aca9fd6addbc01717713b04a714add1c31137359",
-      "bytes": 18949862
+      "file": "llama-b12977-bin-ubuntu-arm64.tar.gz",
+      "sha256": "529eec8ca95e3efda5bfe0adc5d9b14ea034dfeb43d6916028f75e74aa071b8d",
+      "bytes": 19314037
     },
     {
       "platform": "linux-arm64",
       "variant": "vulkan",
-      "file": "llama-b12359-bin-ubuntu-vulkan-arm64.tar.gz",
-      "sha256": "3f8ae812a58ac92e5a596ca9fbc988f52854d147c5a7fe1264dddc90c1d085b4",
-      "bytes": 29435221
+      "file": "llama-b12977-bin-ubuntu-vulkan-arm64.tar.gz",
+      "sha256": "de471cf4f19b56cf41e08ea224ab821977a5d04073e493719e1b37fea0148611",
+      "bytes": 29302450
     },
     {
       "platform": "macos-arm64",
       "variant": "cpu",
-      "file": "llama-b12359-bin-macos-arm64.tar.gz",
-      "sha256": "82b00abc740160e1b9980e6cc79c117345fa34af058c80e6c0a69aa8ddccde75",
-      "bytes": 16907811,
+      "file": "llama-b12977-bin-macos-arm64.tar.gz",
+      "sha256": "3eca6041c3a4e1a42c56136c34b88c55f5dc52028b8947f3e688548de1d7b1c9",
+      "bytes": 17066377,
       "note": "Metal GPU support built in"
     },
     {
       "platform": "macos-x64",
       "variant": "cpu",
-      "file": "llama-b12359-bin-macos-x64.tar.gz",
-      "sha256": "25320d529077ef5a3d16e7b5da26438f221d88c8c0930a32b0c79457f5eede56",
-      "bytes": 12661621
+      "file": "llama-b12977-bin-macos-x64.tar.gz",
+      "sha256": "3c8fd1a9910907f13bb47481499222bad2ad47d23772347cb1c16663ace83a0f",
+      "bytes": 12780508
     },
     {
       "platform": "windows-x64",
       "variant": "cpu",
-      "file": "llama-b12359-bin-win-cpu-x64.zip",
-      "sha256": "837c1655e87df3b66989f4be33a792a1399c785bf259038dc75c900096683e69",
-      "bytes": 25097509
+      "file": "llama-b12977-bin-win-cpu-x64.zip",
+      "sha256": "1c61e1b217253870cd32b1f8b066c8d9873776b30a3f26720f33468361dd78f8",
+      "bytes": 25598865
     },
     {
       "platform": "windows-x64",
       "variant": "vulkan",
-      "file": "llama-b12359-bin-win-vulkan-x64.zip",
-      "sha256": "e8d18c6e4210cca87e7307c2ea78363ac8d158e4e1397358ec96ab70b53a0d5e",
-      "bytes": 38090643
+      "file": "llama-b12977-bin-win-vulkan-x64.zip",
+      "sha256": "7eb25d19b6279242eadcd6bca45a1ffb2660b7de7fe074014ae6e2dc739c511f",
+      "bytes": 38599391
     },
     {
       "platform": "windows-x64",
       "variant": "cuda-12",
-      "file": "llama-b12359-bin-win-cuda-12.4-x64.zip",
-      "sha256": "e9c0abf442e8339c06728366c1ad2c711332f9939c0c00603fb75d85fd44c914",
-      "bytes": 318976332,
+      "file": "llama-b12977-bin-win-cuda-12.4-x64.zip",
+      "sha256": "0a95aeee1a1289fb88b982f40885d9a404a5d924d127c8f8b75e6242a24a9591",
+      "bytes": 375547503,
       "extra_file": "cudart-llama-bin-win-cuda-12.4-x64.zip",
       "extra_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
       "extra_bytes": 391443627,
@@ -100,9 +100,9 @@
     {
       "platform": "windows-x64",
       "variant": "cuda-13",
-      "file": "llama-b12359-bin-win-cuda-13.5-x64.zip",
-      "sha256": "1de9ca1ff408d6e348ea0007c6880ad2393311a02e7799bcde26dc16daef03dd",
-      "bytes": 179546112,
+      "file": "llama-b12977-bin-win-cuda-13.5-x64.zip",
+      "sha256": "9498ee96fc0f1864422d0d9cc82edb0d5e604e3dc1b4dc80560d356a5d623a6e",
+      "bytes": 234761095,
       "extra_file": "cudart-llama-bin-win-cuda-13.5-x64.zip",
       "extra_sha256": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba",
       "extra_bytes": 426314199,
@@ -111,10 +111,17 @@
     {
       "platform": "windows-arm64",
       "variant": "cpu",
-      "file": "llama-b12359-bin-win-cpu-arm64.zip",
-      "sha256": "d27564c754478d2832789dfcebfc5ace018e36a224c41d810b7cbc1ba8243ec0",
-      "bytes": 13455326
+      "file": "llama-b12977-bin-win-cpu-arm64.zip",
+      "sha256": "623c2062368a14660c16d837c6b9c71e36981f21ed0bb80e226ac631552f0782",
+      "bytes": 13533655
+    },
+    {
+      "platform": "windows-arm64",
+      "variant": "vulkan",
+      "file": "llama-b12977-bin-win-vulkan-arm64.zip",
+      "sha256": "11536dfbebeeecb78a628d7d25cc21cc620f685e90d1493b8cbf334078f79563",
+      "bytes": 26096892
     }
   ],
-  "version": "1.0.0"
+  "version": "1.1.1"
 }
