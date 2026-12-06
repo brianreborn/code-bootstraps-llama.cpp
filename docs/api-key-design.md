@@ -7,8 +7,10 @@
    (Windows: `%APPDATA%\familia\instances\<port>\api-keys`). `API_KEY_FILE` overrides the path.
 2. **Private.** The directory is 0700 and the file 0600 (created under `umask 077`).
 3. **Atomic create, first writer wins.** The key is written to a private temp file in the same
-   directory and published with `ln` (POSIX) or a no-overwrite `File.Move` (PowerShell). A loser
-   of the race deletes its temp file and reads the winner's key. A key file is never rewritten.
+   directory and published with `ln` (POSIX) or a no-overwrite `File.Move` (PowerShell). On
+   Linux/Android where hard links are denied, the shell helper uses Python 3 and
+   `renameat2(RENAME_NOREPLACE)`; if unavailable it fails closed. A loser of the race deletes
+   its temp file and reads the winner's key. A key file is never rewritten.
 4. **Legacy adoption.** An old `.secrets/api-keys` in the checkout is adopted (copied once) so
    existing clients keep working.
 5. **One resolver.** `scripts/lib/instance-key.sh` (serve.sh, start.sh), `scripts/serve.ps1` /
