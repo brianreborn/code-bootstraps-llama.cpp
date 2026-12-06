@@ -69,6 +69,7 @@ set -- \
   -S llama.cpp -B "$BUILD_DIR" \
   -DCMAKE_BUILD_TYPE=Release \
   -DLLAMA_BUILD_NUMBER="$LLAMA_BUILD_NUMBER" \
+  -DLLAMA_BUILD_IS_DEV=OFF \
   -DGGML_NATIVE="$NATIVE"
 if [ "$NATIVE" = OFF ] && [ "$OSNAME" = linux ]; then
   case "$ARCH" in

@@ -41,7 +41,7 @@ if ($actual -ne $pin.LLAMA_COMMIT) {
 $env:HF_UI_VERSION = $pin.LLAMA_TAG
 
 $cmakeArgs = @("-S", "llama.cpp", "-B", $BuildDir, "-G", "Visual Studio 17 2022", "-A", "x64",
-               "-DLLAMA_BUILD_NUMBER=$($pin.LLAMA_BUILD_NUMBER)")
+               "-DLLAMA_BUILD_NUMBER=$($pin.LLAMA_BUILD_NUMBER)", "-DLLAMA_BUILD_IS_DEV=OFF")
 $nvcc = Get-Command nvcc -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source
 foreach ($d in @($env:CUDA_PATH, $env:CUDA_HOME)) {
     if (-not $nvcc -and $d -and (Test-Path (Join-Path $d "bin\nvcc.exe"))) { $nvcc = Join-Path $d "bin\nvcc.exe" }
