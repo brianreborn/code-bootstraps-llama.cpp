@@ -62,8 +62,10 @@ maybe_raise
 VARIANT=${VARIANT:-auto}
 if [ -n "${LLAMA_SERVER:-}" ]; then
   say "$(t "using the binary you named")"
-elif [ "${BUILD:-0}" != 1 ] && existing=$(ls -td "$ROOT"/build-*/bin/llama-server 2>/dev/null | head -n 1) && [ -x "$existing" ]; then
-  # prebuilt-first never forces a rebuild: an earlier source build is reused as-is
+elif [ "${BUILD:-0}" != 1 ] && existing=$(ls -td "$ROOT"/build-*/bin/llama-server "$ROOT"/llama.cpp/build/bin/llama-server 2>/dev/null | head -n 1) && [ -x "$existing" ]; then
+  # prebuilt-first never forces a rebuild: an earlier source build is reused as-is.
+  # llama.cpp/build is where the in-tree cmake build lands; build-* packs are older
+  # checkouts and must not hide a newer one.
   LLAMA_SERVER=$existing
   say "using the existing build $LLAMA_SERVER (BUILD=1 rebuilds)"
 elif [ "${BUILD:-0}" != 1 ] && LLAMA_SERVER=$(scripts/fetch-llama.sh --variant "$VARIANT"); then
