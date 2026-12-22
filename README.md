@@ -810,3 +810,8 @@ MIT, see `LICENSE`. llama.cpp is MIT-licensed by the ggml authors, see `NOTICE`.
 A search of this repository misses the other trackers. The full list is at the end of the [FEELDZNUTTS README](https://github.com/brianreborn/feeldznutts#issues).
 
 Still open on this checkout: a live `/remote` with Claude or Codex ([#1](https://github.com/brianreborn/code-bootstraps-llama.cpp/issues/1)), the advisor limits ([#2](https://github.com/brianreborn/code-bootstraps-llama.cpp/issues/2), [#3](https://github.com/brianreborn/code-bootstraps-llama.cpp/issues/3), [#4](https://github.com/brianreborn/code-bootstraps-llama.cpp/issues/4)), keeping route available ([#9](https://github.com/brianreborn/code-bootstraps-llama.cpp/issues/9)), the other operating systems ([#11](https://github.com/brianreborn/code-bootstraps-llama.cpp/issues/11)), launch time ([#12](https://github.com/brianreborn/code-bootstraps-llama.cpp/issues/12)), the Android leftovers ([#13](https://github.com/brianreborn/code-bootstraps-llama.cpp/issues/13)), and `install.ps1` never having been run ([#14](https://github.com/brianreborn/code-bootstraps-llama.cpp/issues/14)).
+
+## GeForce 8600 GT
+
+The FreeBSD 15 build of the NVIDIA 340.108 kernel module, including the `kmem_alloc_contig` argument fix, is `Projects/cuda-8600gt/freebsd15-kmod.patch` in [brianreborn/angel-freebsd](https://github.com/brianreborn/angel-freebsd/blob/master/Projects/cuda-8600gt/freebsd15-kmod.patch). familia's angel decision node uses that module with the sm11 backend.
+
