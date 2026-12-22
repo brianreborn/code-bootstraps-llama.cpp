@@ -103,9 +103,26 @@ BIN=${LLAMA_SERVER:-}
 if [ -z "$BIN" ]; then
   rel=""
   [ -s "$ROOT/.cache/llama-server.path" ] && rel=$(cat "$ROOT/.cache/llama-server.path")
-  for b in "$ROOT"/build-*/bin/llama-server "$ROOT"/build/bin/llama-server "$rel"; do
-    [ -x "$b" ] && { BIN=$b; break; }
+  # A source build lands in llama.cpp/build. The build-* packs sort first and
+  # are older checkouts, so the first match kept serving a stale UI. Use the
+  # newest executable among the packs, the in-tree build, and the path
+  # fetch-llama.sh recorded.
+  newest=""
+  newest_m=0
+  for b in "$ROOT"/build-*/bin/llama-server "$ROOT"/build/bin/llama-server "$ROOT"/llama.cpp/build/bin/llama-server "$rel"; do
+    [ -x "$b" ] || continue
+    case "$b" in *"build-*/bin"*) continue ;; esac
+    if m=$(stat -c %Y "$b" 2>/dev/null); then
+      :
+    else
+      m=$(stat -f %m "$b")
+    fi
+    if [ -z "$newest" ] || [ "$m" -gt "$newest_m" ]; then
+      newest=$b
+      newest_m=$m
+    fi
   done
+  BIN=$newest
 fi
 [ -n "$BIN" ] && [ -x "$BIN" ] || die "llama-server not found: run scripts/fetch-llama.sh or scripts/build-*.sh, or set LLAMA_SERVER"
 BIN=$(abspath "$BIN")
