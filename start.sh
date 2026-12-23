@@ -101,8 +101,8 @@ else
   fi
   # build-linux.sh picks ONE backend itself (scripts/lib/backend.sh; FAMILIA_BACKEND/GPU override)
   if [ "$(uname -s)" = FreeBSD ]; then
-  # Default cpu unless caller set FAMILIA_BACKEND/GPU (e.g. sm11 for G84 + libcuda).
-    fb=${FAMILIA_BACKEND:-${GPU:-cpu}}
+    # auto: backend.sh picks sm11 when G84 + libcuda are present, else cpu.
+    fb=${FAMILIA_BACKEND:-${GPU:-auto}}
     [ "$fb" = off ] && fb=cpu
     BUILD_DIR="$BUILD_DIR" FAMILIA_BACKEND="$fb" GPU="$fb" "$script"
   else
