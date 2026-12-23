@@ -35,6 +35,17 @@ sm11_find_libcuda() {
   fi
   # shellcheck disable=SC2086
   set -f
+  # FreeBSD hybrid: host copies under /compat/linux; runtime dlopen runs under nv-sglrun.
+  if [ "$(uname -s 2>/dev/null)" = FreeBSD ]; then
+    for c in \
+      /compat/linux/usr/lib64/libcuda.so.1 \
+      /compat/linux/usr/lib/libcuda.so.1 \
+      /compat/linux/usr/lib64/libcuda.so \
+      /compat/linux/usr/lib/libcuda.so
+    do
+      [ -f "$c" ] && { printf '%s\n' "$c"; set +f; return 0; }
+    done
+  fi
   for c in \
     /usr/local/lib/libcuda.so.1 \
     /usr/local/lib/libcuda.so \
