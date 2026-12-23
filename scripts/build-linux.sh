@@ -2,7 +2,8 @@
 # Release build of the pinned llama.cpp on Linux, FreeBSD (native CPU build), or macOS.
 #   scripts/build-linux.sh
 #   GPU=auto scripts/build-linux.sh
-# FAMILIA_BACKEND (or GPU): auto (default: detect, see scripts/lib/backend.sh) | cpu | cuda | vulkan | metal
+#   GPU=sm11 BUILD=1 FAMILIA_BACKEND=sm11 SM11_LIBCUDA=.../libcuda.so.1  (G84 / CUDA 6.5 driver API, not nvcc)
+# FAMILIA_BACKEND (or GPU): auto | cpu | sm11 | cuda | vulkan | metal
 # JOBS, BUILD_DIR, NATIVE=ON, EXTRA_CMAKE_ARGS, ALLOW_UNPINNED=1
 # Android/Termux: uname is Linux, but this desktop build leaves BUILD_DIR without the
 # $ORIGIN rpath / subprocess flags Termux needs; hand off to build-termux.sh so
@@ -75,19 +76,23 @@ if [ "$NATIVE" = OFF ] && [ "$OSNAME" = linux ]; then
   case "$ARCH" in
     x86_64|amd64|aarch64|arm64) set -- "$@" -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON ;;
   esac
-elif [ "$OSNAME" = linux ] && { [ "$GPU" = vulkan ] || [ "$GPU" = cuda ]; }; then
+elif { [ "$OSNAME" = linux ] && { [ "$GPU" = vulkan ] || [ "$GPU" = cuda ]; }; } \
+  || { [ "$GPU" = sm11 ]; }; then
   set -- "$@" -DGGML_BACKEND_DL=ON
 fi
 case "$GPU" in
   off) [ "$OS" = Darwin ] && set -- "$@" -DGGML_METAL=OFF ;;
   metal) set -- "$@" -DGGML_METAL=ON ;;
   vulkan) set -- "$@" -DGGML_VULKAN=ON ;;
+  sm11)
+    set -- "$@" -DGGML_SM11=ON
+    ;;
   cuda)
     [ -n "$NVCC" ] || { echo "build-linux.sh: GPU=cuda but nvcc not found" >&2; exit 1; }
     set -- "$@" -DGGML_CUDA=ON -DCMAKE_CUDA_COMPILER="$NVCC"
     [ -z "$CUDA_ARCH" ] || set -- "$@" -DCMAKE_CUDA_ARCHITECTURES="$CUDA_ARCH"
     ;;
-  *) echo "build-linux.sh: unknown GPU=$GPU (off|auto|vulkan|cuda|metal)" >&2; exit 1 ;;
+  *) echo "build-linux.sh: unknown GPU=$GPU (off|auto|sm11|vulkan|cuda|metal)" >&2; exit 1 ;;
 esac
 command -v ninja >/dev/null 2>&1 && set -- "$@" -G Ninja
 if [ -n "${EXTRA_CMAKE_ARGS:-}" ]; then
