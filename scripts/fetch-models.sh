@@ -9,7 +9,7 @@
 #   scripts/fetch-models.sh
 #   scripts/fetch-models.sh --fallback|--step-up|--language|--language-small
 #   scripts/fetch-models.sh --locale ja
-#   scripts/fetch-models.sh --pick NAME     (LFM3 family: --pick lfm3-vl|lfm3-omni|lfm3-audio, + mmproj)
+#   scripts/fetch-models.sh --pick NAME     (LFM3 family: --pick lfm3-vl|lfm3-omni|lfm3-audio|lfm3-dflash2, + mmproj)
 #   scripts/fetch-models.sh --role coder
 #   scripts/fetch-models.sh --set official  (or MODEL_SET=official; default unimpeded, config/model-sets.json)
 #   scripts/fetch-models.sh --ask
