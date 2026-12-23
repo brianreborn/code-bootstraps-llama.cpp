@@ -82,6 +82,8 @@ sm11_auto_eligible() {
   return 1
 }
 
+# FreeBSD: exporting SM11_LIBCUDA is not enough — launch llama-server under nv-sglrun
+# (see ggml-sm11/README.md; serve.sh sets FAMILIA_LLAMA_WRAPPER when nv-sglrun is on PATH).
 sm11_export_libcuda() {
   c=$(sm11_find_libcuda 2>/dev/null) || return 1
   export SM11_LIBCUDA=$c
