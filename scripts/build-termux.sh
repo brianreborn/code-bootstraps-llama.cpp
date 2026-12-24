@@ -1,6 +1,8 @@
 #!/bin/sh
-# CPU Release build inside Termux. Normally start.sh downloads the prebuilt Android asset.
-# GPU=off (default) | auto | vulkan. ALLOW_UNPINNED=1. JOBS (default 4).
+# Release build inside Termux. Normally start.sh downloads the prebuilt Android asset.
+# GPU=auto (default) | vulkan | opencl | hexagon | off. ALLOW_UNPINNED=1. JOBS (default 4).
+# auto picks Vulkan when the device exposes libvulkan, Hexagon on Qualcomm DSP phones,
+# OpenCL when that loader is present, and CPU only when none of those can be built.
 set -eu
 umask 022
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -29,10 +31,33 @@ fi
 ARCH=$(uname -m)
 BUILD_DIR=${BUILD_DIR:-build-termux-$ARCH}
 JOBS=${JOBS:-4}
-GPU=${GPU:-off}
+GPU=${GPU:-${FAMILIA_BACKEND:-auto}}
+[ "$GPU" = cpu ] && GPU=off
 if [ "$GPU" = auto ]; then
-  if command -v glslc >/dev/null 2>&1 && pkg-config --exists vulkan 2>/dev/null; then GPU=vulkan
-  else GPU=off; echo "build-termux.sh: GPU=auto found no Vulkan toolchain; CPU only" >&2; fi
+  _hw=$(getprop ro.hardware 2>/dev/null || true)
+  if [ -e /system/lib64/libvulkan.so ] || [ -e "${PREFIX:-/data/data/com.termux/files/usr}/lib/libvulkan.so" ]; then
+    GPU=vulkan
+  elif [ -e /dev/adsprpc-smd ] || [ -e /dev/adsprpc ] || [ -e /vendor/lib64/libcdsprpc.so ]; then
+    GPU=hexagon
+  elif [ -e "${PREFIX:-/data/data/com.termux/files/usr}/lib/libOpenCL.so" ] || [ -e /system/lib64/libOpenCL.so ]; then
+    GPU=opencl
+  else
+    GPU=off
+    echo "build-termux.sh: GPU=auto found no Vulkan, Hexagon, or OpenCL; CPU only" >&2
+  fi
+  unset _hw
+fi
+echo "build-termux.sh: gpu=$GPU" >&2
+if [ "$GPU" = vulkan ]; then
+  if ! command -v glslc >/dev/null 2>&1 || ! pkg-config --exists vulkan 2>/dev/null; then
+    if command -v pkg >/dev/null 2>&1; then
+      pkg install -y shaderc vulkan-headers vulkan-loader-generic || true
+    fi
+  fi
+  if ! command -v glslc >/dev/null 2>&1; then
+    echo "build-termux.sh: glslc missing for GPU=vulkan" >&2
+    exit 1
+  fi
 fi
 trap 'rm -rf "$ROOT/llama.cpp/tools/ui/dist"' EXIT
 provide_ui_assets "$ROOT" || { echo "build-termux.sh: could not provide the pinned web UI" >&2; exit 1; }
@@ -54,7 +79,9 @@ set -- \
 case "$GPU" in
   off) ;;
   vulkan) set -- "$@" -DGGML_VULKAN=ON ;;
-  *) echo "build-termux.sh: unknown GPU=$GPU (off|auto|vulkan)" >&2; exit 1 ;;
+  opencl) set -- "$@" -DGGML_OPENCL=ON ;;
+  hexagon) set -- "$@" -DGGML_HEXAGON=ON ;;
+  *) echo "build-termux.sh: unknown GPU=$GPU (off|auto|vulkan|opencl|hexagon)" >&2; exit 1 ;;
 esac
 if command -v ninja >/dev/null 2>&1; then set -- "$@" -G Ninja
 else echo "build-termux.sh: ninja not found; using make" >&2; fi
