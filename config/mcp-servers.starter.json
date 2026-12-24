@@ -136,6 +136,27 @@
       }
     },
     "extra_mcps": {
+      "adbmcp": {
+        "enabled": false,
+        "_desc": "Android Debug Bridge MCP (devices, install, logcat, forward, wireless). Stdio via npx.",
+        "_source": "https://github.com/yhuangsh/adbmcp",
+        "_license": "MIT",
+        "_tier": "utility",
+        "_install": "sh scripts/adbmcp-installer.sh  (writes ~/.local/share/code-bootstraps/mcp/adbmcp-mcp.json; see familia docs/local-dev-zword-adbmcp.md)",
+        "command": "npx",
+        "args": ["-y", "@yhuangsh/adbmcp@0.8.0"],
+        "env_from_note": "set ADB_PATH and ADBMCP_ALLOWED_DEVICES in the generated JSON or IDE env"
+      },
+      "zword-mcp": {
+        "enabled": false,
+        "_desc": "HTTP MCP from brianreborn/zword (binary RE). Not stdio — register URL+bearer in the client.",
+        "_source": "https://github.com/brianreborn/zword",
+        "_license": "see upstream",
+        "_tier": "utility",
+        "_install": "sh scripts/zword-installer.sh  (builds zword-mcp, installs zword-mcp-listen wrapper)",
+        "_listen_default": "127.0.0.1:8765",
+        "_status": "operator-installed; copy HTTP endpoint into client separately from mcpServers stdio block"
+      },
       "oh-my-hermes": {
         "enabled": false,
         "_desc": "Value-add Hermes coding-harness bundle.",
