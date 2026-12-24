@@ -53,6 +53,8 @@ note "npm version $resolved"
 mkdir -p "$PREFIX/share/code-bootstraps/mcp" "$PREFIX/bin"
 out="$PREFIX/share/code-bootstraps/mcp/adbmcp-mcp.json"
 allowed="${ADBMCP_ALLOWED_DEVICES:-}"
+# Optional: comma-separated shell prefix allowlist (see docs/adbmcp-security.md).
+shell_prefixes="${ADBMCP_SHELL_ALLOWED_PREFIXES:-}"
 
 # shellcheck disable=SC2016
 cat >"$out" <<EOF
@@ -63,7 +65,8 @@ cat >"$out" <<EOF
       "args": ["-y", "$PKG"],
       "env": {
         "ADB_PATH": "$adb",
-        "ADBMCP_ALLOWED_DEVICES": "$allowed"
+        "ADBMCP_ALLOWED_DEVICES": "$allowed",
+        "ADBMCP_SHELL_ALLOWED_PREFIXES": "$shell_prefixes"
       }
     }
   }
@@ -77,6 +80,7 @@ WRAP
 chmod +x "$PREFIX/bin/adbmcp-mcp"
 
 note "wrote $out"
-note "merge into config/mcp-servers.json or IDE MCP settings"
+note "security: read docs/adbmcp-security.md — set ADBMCP_ALLOWED_DEVICES before use"
+note "merge into config/mcp-servers.json or IDE MCP settings (stdio only; no --http)"
 note "optional stdio entrypoint: $PREFIX/bin/adbmcp-mcp"
 [ -n "$adb" ] && "$adb" version 2>/dev/null | head -1 || true
