@@ -48,3 +48,14 @@ grok mcp doctor adb zword
 ```
 
 VSCodroid: install **Copilot Chat** toolchain; open synced repo on phone. Host keeps adb MCP on the USB machine.
+
+## Tensorfold app (on-device MCP)
+
+In-chat MCP uses **`mcp_remote`** (one tool per chat). **adbmcp** and **zword** stay on the host for IDE/Grok. On the phone, prefer **`local://…`** MCP executed **in-process via Chaquopy** (`app/src/main/python/local_mcp.py`) — no `adb reverse`, no LAN port.
+
+```sh
+export ADBMCP_ALLOWED_DEVICES=<serial>
+sh scripts/tensorfold-phone-mcp-bootstrap.sh --enable-tool get_current_time
+```
+
+Optional **HTTP** servers (`http://host:port/mcp`) still work for LAN zword when you choose that in **Settings → MCP servers**. After bootstrap, start a **new chat** and approve each `mcp_remote` call.
