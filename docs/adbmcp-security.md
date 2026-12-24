@@ -1,13 +1,13 @@
 # adbmcp security review (familia / code-bootstraps)
 
 **Version reviewed:** `@yhuangsh/adbmcp@0.8.0` (upstream [yhuangsh/adbmcp](https://github.com/yhuangsh/adbmcp), MIT).  
-**Verdict:** **acceptable for local IDE dev** when hardened as below. Not a sandbox; treat as **root-equivalent on the device** plus **host FS write** via push/pull/install.
+**Verdict:** **acceptable for local IDE dev** when hardened as below. Not a sandbox. On the device, authorized adb is **`shell` user** access—wide operator reach on the phone (not root, but far beyond any single-app sandbox such as VSCodroid Copilot). On the host, push/pull/install touch **host disk** too.
 
 ## Threat model
 
 | Surface | Risk |
 |---------|------|
-| **`shell` tool** | Arbitrary commands on device; regex guardrails only (reboot, `rm -rf /`, `\| sh`, `su`, …). **Obfuscation can bypass.** |
+| **`shell` tool** | Device-wide **`shell` user** commands (not app-sandboxed). Regex guardrails only (reboot, `rm -rf /`, `\| sh`, `su`, …). **Obfuscation can bypass.** Distinct from on-device Copilot/IDE terminals, which stay inside the app UID. |
 | **`install_apk` / `push_file`** | Malware install or data exfil to/from device paths allowed by policy. |
 | **`connect` / `wireless_pair`** | Attacker model with network access could attach new devices if host adb accepts them. |
 | **`grant_permission` / `uninstall_package` / `clear_app_data`** | Marked destructive; package clear is **allowlist-only** (`ADBMCP_CLEAR_ALLOWED_PACKAGES`, default deny-all). |
@@ -27,7 +27,7 @@
 1. **Stdio only** — launcher is `npx @yhuangsh/adbmcp@0.8.0` or `adbmcp-mcp`; **do not** pass `--http`.
 2. **`ADBMCP_ALLOWED_DEVICES`** — set to your phone/emulator serial before enabling in the IDE.
 3. **`ADB_PATH`** — absolute path to platform-tools `adb`.
-4. **Optional hardening:** `ADBMCP_SHELL_ALLOWED_PREFIXES=pm:,am:,logcat,dumpsys,ls,cat,getprop` (adjust to your workflow).
+4. **Shell prefixes:** installer default includes `run-as ` for debuggable-app files without on-device Termux. Tighten with `ADBMCP_SHELL_ALLOWED_PREFIXES` if needed. Validate: `sh scripts/adbmcp-android-dev-validate.sh`.
 5. **Do not** run adbmcp on a machine whose MCP client auto-approves all tools without confirmation.
 6. Pin **`0.8.0`** (npm integrity in `mcp-servers/catalog.json`); bump only after re-review.
 

@@ -1,0 +1,18 @@
+# Opt-in Hermes / graph.yaml MCP (NOT applied by installer). Merge under agents.<name>.mcp
+# when you want Hermes to host the same host-side adb MCP as the IDE. Requires env at harness render:
+#   ADB_PATH, ADBMCP_ALLOWED_DEVICES, ADBMCP_SHELL_ALLOWED_PREFIXES (see config/mcp-adb-*.env.example)
+#
+# Example (uncomment and pick your agent key):
+#
+# agents:
+#   hermes-lab:
+#     mcp:
+#       adb:
+#         command: /usr/local/bin/npx
+#         args: ["-y", "@yhuangsh/adbmcp@0.8.0"]
+#         env_from:
+#           - ADB_PATH
+#           - ADBMCP_ALLOWED_DEVICES
+#           - ADBMCP_SHELL_ALLOWED_PREFIXES
+#
+# zword stays on llama-server --mcp-servers-config or HTTP in the client; do not fold into adb stdio.

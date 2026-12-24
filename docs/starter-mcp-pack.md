@@ -28,9 +28,13 @@ Two **separate** scripts (not `curl | sh`); run from this repo:
 |--------|-----|---------|
 | `scripts/adbmcp-installer.sh` | [adbmcp](https://github.com/yhuangsh/adbmcp) `@0.8.0` (stdio) | `sh scripts/adbmcp-installer.sh` |
 | `scripts/zword-installer.sh` | [zword](https://github.com/brianreborn/zword) HTTP `zword-mcp` | `sh scripts/zword-installer.sh` |
+| `scripts/android-local-dev-installer.sh` | **All of the above** + tensorfold / VSCodroid / Grok / Hermes fragments | `sh scripts/android-local-dev-installer.sh` |
 
 Use together: zword on `127.0.0.1:8765`, adb MCP as stdio — no port clash. Operator doc:
 `brianreborn/familia` `docs/local-dev-zword-adbmcp.md`.
+
+Android stack roadmap (tensorfold + VSCodroid + Hermes orchestration — **last step**):
+`docs/android-local-dev-stack.md`. Copilot sandbox vs adb: `docs/vscodroid-copilot-harness.md`.
 
 ## The pack
 

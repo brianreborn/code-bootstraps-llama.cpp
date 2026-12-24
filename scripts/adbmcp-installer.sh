@@ -2,7 +2,8 @@
 # Install adbmcp for IDE / llama-ui MCP (stdio). No Hermes graph changes.
 #   sh scripts/adbmcp-installer.sh              install + write config snippet
 #   sh scripts/adbmcp-installer.sh --check      prerequisites only
-# Env: PREFIX (default ~/.local), ADB_PATH, ADBMCP_ALLOWED_DEVICES, ADBMCP_VERSION (default 0.8.0)
+# Env: PREFIX (default ~/.local), ADB_PATH, ADBMCP_ALLOWED_DEVICES, ADBMCP_VERSION (default 0.8.0),
+#      ADBMCP_PROFILE (restricted|dev-full), ADBMCP_SHELL_ALLOWED_PREFIXES (overrides profile)
 set -eu
 ROOT=$(unset CDPATH; cd -- "$(dirname -- "$0")/.." && pwd)
 PREFIX=${PREFIX:-$HOME/.local}
@@ -37,6 +38,7 @@ find_adb() {
 }
 
 need_node
+NPX=$(command -v npx 2>/dev/null || echo npx)
 adb=$(find_adb)
 [ -n "$adb" ] || note "warning: adb not found; set ADB_PATH before using MCP tools"
 
@@ -53,15 +55,23 @@ note "npm version $resolved"
 mkdir -p "$PREFIX/share/code-bootstraps/mcp" "$PREFIX/bin"
 out="$PREFIX/share/code-bootstraps/mcp/adbmcp-mcp.json"
 allowed="${ADBMCP_ALLOWED_DEVICES:-}"
-# Optional: comma-separated shell prefix allowlist (see docs/adbmcp-security.md).
-shell_prefixes="${ADBMCP_SHELL_ALLOWED_PREFIXES:-}"
+# Profiles: restricted (default) vs dev-full (no prefix list). See docs/vscodroid-copilot-harness.md.
+default_shell_prefixes='pm:,am:,logcat,dumpsys,ls,cat,getprop,run-as ,chmod ,cp ,mkdir ,id,pwd,test,wc,head,tail,grep:,stat,du,find,settings,content,input,'
+profile="${ADBMCP_PROFILE:-restricted}"
+if [ "$profile" = dev-full ] || [ "$profile" = full ]; then
+  shell_prefixes="${ADBMCP_SHELL_ALLOWED_PREFIXES:-}"
+elif [ -n "${ADBMCP_SHELL_ALLOWED_PREFIXES:-}" ]; then
+  shell_prefixes="${ADBMCP_SHELL_ALLOWED_PREFIXES}"
+else
+  shell_prefixes="$default_shell_prefixes"
+fi
 
 # shellcheck disable=SC2016
 cat >"$out" <<EOF
 {
   "mcpServers": {
     "adb": {
-      "command": "npx",
+      "command": "$NPX",
       "args": ["-y", "$PKG"],
       "env": {
         "ADB_PATH": "$adb",

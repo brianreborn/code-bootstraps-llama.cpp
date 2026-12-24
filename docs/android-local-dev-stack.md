@@ -1,0 +1,46 @@
+# Android local dev stack (code-bootstraps)
+
+**Entrypoint:**
+
+```sh
+sh scripts/android-local-dev-installer.sh --check
+sh scripts/android-local-dev-installer.sh \
+  --tensorfold-repo "$HOME/workspace/tensorfold-android" \
+  --install-grok
+```
+
+Installs **adbmcp** + **zword**, writes harness snippets under  
+`~/.local/share/code-bootstraps/mcp/android-local-dev/`, optionally `.vscode/mcp.json` in the tensorfold repo, runs host validate + e2e smoke.
+
+## Components
+
+| Piece | Role |
+|-------|------|
+| **tensorfold-android** | App under dev; host `gradlew-linux.sh` + adb install |
+| **VSCodroid** | On-phone Copilot sandbox (see `docs/vscodroid-copilot-harness.md`) |
+| **adbmcp** | Host → device `shell` user (not root; not Copilot sandbox) |
+| **zword** | Host binary RE (HTTP loopback) |
+| **Hermes** | Opt-in `hermes-graph-mcp.fragment.yaml` only |
+
+## Profiles
+
+- `ADBMCP_PROFILE=restricted` (default): shell prefix allowlist.
+- `ADBMCP_PROFILE=dev-full`: prefixes cleared; blocklist only.
+
+Source examples: `config/mcp-adb-restricted.env.example`, `config/mcp-adb-dev-full.env.example`.
+
+## After install
+
+```sh
+export ZWORD_MCP_HTTP_TOKEN=$(tr -d '\n' < ~/.local/share/code-bootstraps/mcp/zword-mcp.token)
+export ADBMCP_ALLOWED_DEVICES=<serial>   # adb devices -l
+
+# Device smoke (USB + debug APK)
+sh scripts/adbmcp-android-dev-validate.sh
+
+# Grok (tensorfold tree)
+export PATH="/usr/local/bin:$PATH"
+grok mcp doctor adb zword
+```
+
+VSCodroid: install **Copilot Chat** toolchain; open synced repo on phone. Host keeps adb MCP on the USB machine.
