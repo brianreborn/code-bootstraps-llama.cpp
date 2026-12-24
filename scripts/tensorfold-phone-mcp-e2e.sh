@@ -25,16 +25,18 @@ sh "$ROOT/scripts/tensorfold-phone-mcp-bootstrap.sh" --enable-tool "$TOOL"
 note "waiting for cold start"
 sleep 5
 
-# New chat (top-left region — adjust MCP_E2E_NEW_X/Y if your layout differs)
-NX=${MCP_E2E_NEW_X:-80}
-NY=${MCP_E2E_NEW_Y:-180}
-$ADB -s "$serial" shell input tap "$NX" "$NY"
+. "$ROOT/scripts/lib/tap-android-ui.sh"
+$ADB -s "$serial" shell am start -n "$PKG/com.thinkoff.tensorfold.ChatActivity" >/dev/null 2>&1
+sleep 2
+tap_android_new_chat "$ADB" "$serial" || note "WARN: could not tap + New — use tensorfold-phone-mcp-verify.sh"
 sleep 1
+tap_composer "$ADB" "$serial"
+sleep 0.5
 
 PROMPT='Call the MCP tool and return only the current time in ISO-8601.'
 sh "$ROOT/scripts/adb-input-text.sh" "$PROMPT"
 sleep 0.5
-$ADB -s "$serial" shell input keyevent 66
+tap_android_send "$ADB" "$serial" || $ADB -s "$serial" shell input keyevent 66
 note "sent prompt; watch device for tool call (~30–90s on device)"
 
 LOG=$(mktemp)

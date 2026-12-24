@@ -41,6 +41,7 @@ sh scripts/android-local-dev-develop.sh --build-apk --install-apk
 
 # Device smoke (USB + debug APK)
 sh scripts/adbmcp-android-dev-validate.sh
+sh scripts/mcp-stack-verify.sh --skip-ui   # adbmcp stdio + zword reverse + local MCP probe
 
 # Grok (tensorfold tree)
 export PATH="/usr/local/bin:$PATH"
