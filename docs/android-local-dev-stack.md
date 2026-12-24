@@ -58,4 +58,20 @@ export ADBMCP_ALLOWED_DEVICES=<serial>
 sh scripts/tensorfold-phone-mcp-bootstrap.sh --enable-tool get_current_time
 ```
 
-Optional **HTTP** servers (`http://host:port/mcp`) still work for LAN zword when you choose that in **Settings → MCP servers**. After bootstrap, start a **new chat** and approve each `mcp_remote` call.
+Optional **HTTP** servers (`http://host:port/mcp`) still work for LAN zword when you choose that in **Settings → MCP servers**. After bootstrap, start a **new chat** and approve each MCP call (`mcp_remote` for `local://`, or the server tool name for HTTP).
+
+### UI automation (`adb shell input text`)
+
+`input text` is **not** URL encoding: use **`%s` for each space**. Writing `%20` types the four characters `%`, `2`, `0` into the chat box (easy to miss when driving Tensorfold from the host). Literal `%` → `%%`.
+
+```sh
+# Wrong — shows "%20" in the message field
+adb shell input text 'hello%20world'
+
+# Right
+adb shell input text 'hello%sworld'
+# Or helper (same rules):
+sh scripts/adb-input-text.sh "hello world"
+```
+
+Non-ASCII needs an ADB Keyboard / broadcast path; stick to ASCII for smoke typing. **adbmcp** `type_text` follows the `%s` convention — prefer it over raw shell when automating from MCP.
