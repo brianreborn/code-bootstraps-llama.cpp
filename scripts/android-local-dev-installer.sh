@@ -72,25 +72,10 @@ ADB=$(grep -o '"ADB_PATH": "[^"]*"' "$ADBMCP_JSON" | head -1 | sed 's/.*": "//;s
 [ -n "$ADB" ] || ADB="${ADB_PATH:-adb}"
 PORT=${ZWORD_MCP_PORT:-8765}
 
-# VS Code / VSCodroid (servers key)
-python3 - "$ADBMCP_JSON" "$BUNDLE/vscode-mcp.json" "$NPX" "$ADB" "$PORT" <<'PY'
-import json, sys, pathlib
-adbmcp_path, out, npx, adb, port = sys.argv[1:6]
-adb_block = json.load(open(adbmcp_path))["mcpServers"]["adb"]
-adb_block["command"] = npx
-servers = {"adb": {"type": "stdio", **adb_block}}
-doc = {"servers": servers, "_comment_zword": f"Add HTTP server zword: url http://127.0.0.1:{port}/mcp, Authorization Bearer from ZWORD_HTTP_TOKEN"}
-pathlib.Path(out).write_text(json.dumps(doc, indent=2) + "\n")
-PY
-
-# Cursor / Grok merge format (mcpServers)
-python3 - "$ADBMCP_JSON" "$BUNDLE/cursor-mcp.json" "$NPX" <<'PY'
-import json, sys, pathlib
-adbmcp_path, out, npx = sys.argv[1:4]
-adb_block = json.load(open(adbmcp_path))["mcpServers"]["adb"]
-adb_block["command"] = npx
-pathlib.Path(out).write_text(json.dumps({"mcpServers": {"adb": adb_block}}, indent=2) + "\n")
-PY
+PY=${FAMILIA_PYTHON:-python3}
+command -v "$PY" >/dev/null 2>&1 || PY=python3
+"$PY" "$ROOT/scripts/lib/write_android_mcp_bundle.py" \
+  "$ADBMCP_JSON" "$BUNDLE" "$NPX" "$ADB" "$PORT" "$TOKEN_FILE"
 
 # Grok TOML fragment
 cat >"$BUNDLE/grok-mcp.fragment.toml" <<EOF

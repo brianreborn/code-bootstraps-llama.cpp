@@ -32,8 +32,12 @@ Source examples: `config/mcp-adb-restricted.env.example`, `config/mcp-adb-dev-fu
 ## After install
 
 ```sh
-export ZWORD_MCP_HTTP_TOKEN=$(tr -d '\n' < ~/.local/share/code-bootstraps/mcp/zword-mcp.token)
+. ~/.local/share/code-bootstraps/mcp/android-local-dev/env.host.sh
 export ADBMCP_ALLOWED_DEVICES=<serial>   # adb devices -l
+
+# zword listener + optional tensorfold APK (USB)
+sh scripts/android-local-dev-develop.sh --start-zword
+sh scripts/android-local-dev-develop.sh --build-apk --install-apk
 
 # Device smoke (USB + debug APK)
 sh scripts/adbmcp-android-dev-validate.sh
