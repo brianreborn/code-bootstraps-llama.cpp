@@ -6,6 +6,7 @@
 #      ADBMCP_SHELL_ALLOWED_PREFIXES (same as installer; used in host guardrail test)
 set -eu
 ROOT=$(unset CDPATH; cd -- "$(dirname -- "$0")/.." && pwd)
+. "$ROOT/scripts/lib/android-local-dev.env.sh"
 host_only=0
 [ "${1:-}" = --host ] && host_only=1
 
@@ -13,11 +14,13 @@ die() { echo "adb-dev-validate: $*" >&2; exit 1; }
 ok() { echo "adb-dev-validate: OK $*"; }
 skip() { echo "adb-dev-validate: SKIP $*"; }
 
+android_local_dev_load
 PKG="${ANDROID_PACKAGE:-com.thinkoff.tensorfold.lab}"
 ADB="${ADB_PATH:-}"
 [ -z "$ADB" ] && ADB=$(command -v adb 2>/dev/null || true)
 [ -z "$ADB" ] && [ -x "$HOME/Android/Sdk/platform-tools/adb" ] && ADB="$HOME/Android/Sdk/platform-tools/adb"
-[ -n "$ADB" ] || die "adb not found (set ADB_PATH)"
+[ -n "$ADB" ] || die "adb not found (set ADB_PATH in .local/android-dev.env)"
+export ADB_PATH="$ADB"
 
 # Same default as adbmcp-installer.sh (debuggable-app diagnostics without a device shell app).
 DEFAULT_PREFIXES='pm:,am:,logcat,dumpsys,ls,cat,getprop,run-as ,chmod ,cp ,mkdir ,id,pwd,test,wc,head,tail,grep:,stat,du,find,settings,content,input,'
@@ -56,12 +59,16 @@ fi
 
 [ "$host_only" = 1 ] && { echo "adb-dev-validate: PASS (host-only)"; exit 0; }
 
-serial=$("$ADB" devices | while read -r a b _; do
-  [ "$b" = device ] && { printf '%s' "$a"; break; }
-done)
-[ -n "$serial" ] || die "no authorized device (adb devices)"
-
-[ -n "${ADBMCP_ALLOWED_DEVICES:-}" ] || export ADBMCP_ALLOWED_DEVICES="$serial"
+serial="${ADBMCP_ALLOWED_DEVICES:-}"
+if [ -z "$serial" ]; then
+  serial=$("$ADB" devices | while read -r a b _; do
+    [ "$b" = device ] && { printf '%s' "$a"; break; }
+  done)
+  export ADBMCP_ALLOWED_DEVICES="$serial"
+fi
+[ -n "$serial" ] || die "no authorized device (adb devices); see .local/android-dev.env"
+"$ADB" -s "$serial" get-state 2>/dev/null | grep -q '^device$' \
+  || die "device $serial not online; adb connect … and run android-local-dev-set-device.sh"
 ok "device $serial"
 
 adb_sh() {

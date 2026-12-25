@@ -133,6 +133,7 @@ else
 fi
 
 note "--- VSCodroid (phone): install Copilot Chat toolchain; clone repo to ~/projects; host adb stays on USB PC ---"
+note "--- VSCodroid standalone: sh scripts/vscodroid-standalone-setup.sh then open Documents/vscodroid-standalone on the device ---"
 note "--- Hermes: opt-in only — $BUNDLE/hermes-graph-mcp.fragment.yaml (not merged automatically) ---"
 
 [ "${SKIP_VALIDATE:-}" = 1 ] || sh "$ROOT/scripts/adbmcp-android-dev-validate.sh" --host

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Full MCP stack verification for Tensorfold android local dev.
 #
-#   export ADBMCP_ALLOWED_DEVICES=<serial>
+# Device serial: .local/android-dev.env (see config/android-dev.local.env.example)
 #   sh scripts/mcp-stack-verify.sh           # all tiers
 #   sh scripts/mcp-stack-verify.sh --skip-ui # adb probes only
 #
@@ -12,6 +12,9 @@
 #   4. bootstrap + optional chat UI e2e (--ui)
 set -eu
 ROOT=$(unset CDPATH; cd -- "$(dirname -- "$0")/.." && pwd)
+. "$ROOT/scripts/lib/android-local-dev.env.sh"
+android_local_dev_load
+android_local_dev_note_device
 ui=1
 [ "${1:-}" = --skip-ui ] && ui=0
 [ "${1:-}" = --ui ] && ui=1

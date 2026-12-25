@@ -39,7 +39,24 @@ Copilot does **not** inherit adb. adb does **not** inherit Copilot’s consent U
 2. Open a folder (`~/projects/…` or SAF-synced tree).
 3. Agent uses **workspace files + integrated terminal** (bash under the app UID).
 
-VS Code **MCP** on device follows upstream rules: add `.vscode/mcp.json` (`servers` key). Stdio servers must be commands the **app can execute** (bundled `node`/`npx`, no desktop-only binaries). Many MCP servers are written for Linux x86_64 and **will not** run on arm64 Android; test each server.
+VS Code **MCP** on device follows upstream rules: add `.vscode/mcp.json` (`servers` key). Stdio servers must be commands the **app can execute** (bundled `python3`/`node`/`npx`, no desktop-only binaries). Many MCP servers are written for Linux x86_64 and **will not** run on arm64 Android; test each server.
+
+**Standalone test (phone only, no Tensorfold chat):** copy `config/vscodroid-standalone/` with `sh scripts/vscodroid-standalone-setup.sh`, then open `Documents/vscodroid-standalone` with **On the device** so the adb-copied files are visible. adb is setup only. The phone config is ordinary VS Code MCP:
+
+```json
+{
+  "servers": {
+    "standalone": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["${workspaceFolder}/mcp_echo.py"],
+      "cwd": "${workspaceFolder}"
+    }
+  }
+}
+```
+
+Do not put host **adbmcp** or `127.0.0.1` zword in that phone file.
 
 ### On the host (angel / laptop) — recommended for adb + zword
 
@@ -70,22 +87,23 @@ Approval is **owned by the harness**, not adbmcp:
 | **Grok Build** | Permission / admission in `.grok/config.toml`; can allow per tool or broader rules |
 | **llama-ui** | Server/tool gates + MCP connection UI |
 | **VS Code / Copilot** | Copilot tool consent UI; MCP tools follow VS Code MCP approval where enabled |
-| **Tensorfold app** (LocalFrontier) | One remote tool + **per-call** “Send once” dialog (`mcp_remote`) — no “always allow” yet |
+| **Tensorfold app** (LocalFrontier) | Per-tool **Deny** / **Allow once** / **Always allow**; a tap in the first 500 ms asks again. Local stdio still wraps calls as `mcp_remote` until that path is realigned to real tool names. |
 
 adbmcp only sets MCP **annotations** (`openWorldHint` on `shell`); the client decides confirm vs remember.
 
 ## Proof checklist (show system value with VSCodroid)
 
+0. **Standalone VSCodroid:** `sh scripts/vscodroid-standalone-setup.sh` then `sh scripts/vscodroid-standalone-verify.sh`; in the app open the device folder, run `python3 hello.py`, start MCP server `standalone`.
 1. **Phone-only loop:** Copilot Chat edits a small JS/Python project in `~/projects`; terminal `node`/`python3` runs tests.
 2. **Host adb loop:** Same repo synced (git); host `grok mcp doctor adb`; install debug APK, `list_devices`, `logcat`.
 3. **`run-as` loop:** Debug tensorfold (or any debuggable) APK; host adbmcp `shell` → `run-as <pkg> cat cache/engine-stderr.log` (see `scripts/adbmcp-android-dev-validate.sh`).
 4. **zword loop (host):** HTTP MCP from llama-ui/Grok with [CORS](zword-cors-agents.md); analyze a host-built `.so` while editing JNI on phone or host.
 
-## VSCodroid `.vscode/mcp.json` starter (host-reachable HTTP only)
+## VSCodroid `.vscode/mcp.json` starter
 
-On-device stdio **adbmcp** only makes sense after **platform-tools adb** is available inside VSCodroid and policy is reviewed. Until then, prefer **host MCP** from the machine on USB.
+On the phone, use a server the app can run: bundled `python3`/`node`, workspace scripts, or HTTP the phone can reach. The standalone folder is the first check. Host **adbmcp** stays on the USB machine; on-device stdio **adbmcp** only makes sense after **platform-tools adb** is available inside VSCodroid and policy is reviewed.
 
-Example for a repo opened on **desktop** VS Code (same JSON shape on VSCodroid when a server is arm64-safe):
+Example for a repo opened on **desktop** VS Code (same JSON shape on VSCodroid only when the command exists on the phone):
 
 ```json
 {

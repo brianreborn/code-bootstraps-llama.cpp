@@ -3,22 +3,17 @@
 # Requires githubDebug lab APK, Qwen4 loaded once, adb-input-text.sh, display on.
 set -eu
 ROOT=$(unset CDPATH; cd -- "$(dirname -- "$0")/.." && pwd)
+. "$ROOT/scripts/lib/android-local-dev.env.sh"
+android_local_dev_load
 TOOL=${MCP_E2E_TOOL:-get_current_time}
-PKG=${ANDROID_PACKAGE:-com.thinkoff.tensorfold.lab}
-ADB="${ADB_PATH:-$(command -v adb 2>/dev/null || true)}"
+PKG="${ANDROID_PACKAGE:-com.thinkoff.tensorfold.lab}"
+ADB="${ADB_PATH:-adb}"
 serial="${ADBMCP_ALLOWED_DEVICES:-}"
 
 die() { echo "mcp-e2e: $*" >&2; exit 1; }
 note() { echo "mcp-e2e: $*"; }
 
-[ -n "$ADB" ] || die "adb not found"
-if [ -z "$serial" ]; then
-  for line in $($ADB devices 2>/dev/null | sed -n '2,$p'); do
-    set -- $line
-    [ "$2" = device ] && { serial=$1; break; }
-  done
-fi
-[ -n "$serial" ] || die "no device; set ADBMCP_ALLOWED_DEVICES"
+[ -n "$serial" ] || die "no device; use .local/android-dev.env"
 
 sh "$ROOT/scripts/tensorfold-phone-mcp-bootstrap.sh" --enable-tool "$TOOL"
 

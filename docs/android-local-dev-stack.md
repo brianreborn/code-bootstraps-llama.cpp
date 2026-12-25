@@ -50,16 +50,26 @@ grok mcp doctor adb zword
 
 VSCodroid: install **Copilot Chat** toolchain; open synced repo on phone. Host keeps adb MCP on the USB machine.
 
+Standalone phone test, separate from Tensorfold chat MCP. adb only copies files and starts the app:
+
+```sh
+export ADBMCP_ALLOWED_DEVICES=<serial>
+sh scripts/vscodroid-standalone-setup.sh
+sh scripts/vscodroid-standalone-verify.sh
+```
+
+Then in VSCodroid: **File → Open Folder → On the device → `Documents/vscodroid-standalone`**. Run `python3 hello.py`. The workspace `.vscode/mcp.json` starts stdio `python3` with `mcp_echo.py` (`echo`, `ping`). Do not copy the host `vscode-mcp.json` (adbmcp + loopback zword) onto the phone.
+
 ## Tensorfold app (on-device MCP)
 
-In-chat MCP uses **`mcp_remote`** (one tool per chat). **adbmcp** and **zword** stay on the host for IDE/Grok. On the phone, prefer **`local://…`** MCP executed **in-process via Chaquopy** (`app/src/main/python/local_mcp.py`) — no `adb reverse`, no LAN port.
+In-chat MCP uses the **real tool name** for the one tool enabled per chat (e.g. `get_current_time`). **adbmcp** and **zword** stay on the host for IDE/Grok. On the phone, the built-in server is stdio config **`command`: `python`, `args`: [`local_mcp.py`]**, executed in-process via Chaquopy — no `adb reverse`, no LAN port.
 
 ```sh
 export ADBMCP_ALLOWED_DEVICES=<serial>
 sh scripts/tensorfold-phone-mcp-bootstrap.sh --enable-tool get_current_time
 ```
 
-Optional **HTTP** servers (`http://host:port/mcp`) still work for LAN zword when you choose that in **Settings → MCP servers**. After bootstrap, start a **new chat** and approve each MCP call (`mcp_remote` for `local://`, or the server tool name for HTTP).
+Optional **HTTP** servers (`url`: `http://host:port/mcp`) still work for LAN zword when you choose that in **Settings → MCP servers**. After bootstrap, start a **new chat** and approve each MCP call by tool name. Suite probe: `scripts/tensorfold-phone-mcp-suite-probe.sh`.
 
 ### UI automation (`adb shell input text`)
 

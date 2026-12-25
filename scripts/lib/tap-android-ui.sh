@@ -1,7 +1,7 @@
 #!/bin/sh
 # Tap a control by UI Automator dump (substring match on text= or content-desc=).
 # Usage: . scripts/lib/tap-android-ui.sh
-#   tap_android_ui "$ADB" "$serial" "Send once"
+#   tap_android_ui "$ADB" "$serial" "Allow once"
 tap_android_ui() {
   adb=$1 serial=$2 label=$3
   [ -n "$adb" ] && [ -n "$serial" ] && [ -n "$label" ] || return 1

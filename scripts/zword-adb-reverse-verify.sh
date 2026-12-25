@@ -2,10 +2,12 @@
 # zword HTTP MCP: host listener + optional reachability from device via adb reverse.
 set -eu
 ROOT=$(unset CDPATH; cd -- "$(dirname -- "$0")/.." && pwd)
+. "$ROOT/scripts/lib/android-local-dev.env.sh"
+android_local_dev_load
 PORT=${ZWORD_MCP_PORT:-8765}
 URL="http://127.0.0.1:${PORT}/mcp"
 TOKEN_FILE="${ZWORD_HTTP_TOKEN_FILE:-$HOME/.local/share/code-bootstraps/mcp/zword-mcp.token}"
-ADB="${ADB_PATH:-$(command -v adb 2>/dev/null || true)}"
+ADB="${ADB_PATH:-adb}"
 serial="${ADBMCP_ALLOWED_DEVICES:-}"
 
 die() { echo "zword-adb: FAIL — $*" >&2; exit 1; }

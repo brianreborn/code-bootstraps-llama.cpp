@@ -2,23 +2,18 @@
 # Verify fork MCP: local://python bootstrap, new chat, model tool call, approve, UTC result.
 set -eu
 ROOT=$(unset CDPATH; cd -- "$(dirname -- "$0")/.." && pwd)
-PKG=${ANDROID_PACKAGE:-com.thinkoff.tensorfold.lab}
+. "$ROOT/scripts/lib/android-local-dev.env.sh"
+android_local_dev_load
+PKG="${ANDROID_PACKAGE:-com.thinkoff.tensorfold.lab}"
 TOOL=${MCP_VERIFY_TOOL:-get_current_time}
-ADB="${ADB_PATH:-$(command -v adb 2>/dev/null || true)}"
+ADB="${ADB_PATH:-adb}"
 serial="${ADBMCP_ALLOWED_DEVICES:-}"
-PROMPT=${MCP_VERIFY_PROMPT:-'Use the MCP tool mcp_remote only. Arguments: {"timezone":"UTC"}. Reply with the tool result text only.'}
+PROMPT=${MCP_VERIFY_PROMPT:-'Call get_current_time with timezone UTC. Reply with the tool result text only.'}
 
 die() { echo "mcp-verify: FAIL — $*" >&2; exit 1; }
 ok() { echo "mcp-verify: OK — $*"; }
 
-[ -n "$ADB" ] || die "adb not found"
-if [ -z "$serial" ]; then
-  for line in $($ADB devices 2>/dev/null | sed -n '2,$p'); do
-    set -- $line
-    [ "$2" = device ] && { serial=$1; break; }
-  done
-fi
-[ -n "$serial" ] || die "no device; set ADBMCP_ALLOWED_DEVICES"
+[ -n "$serial" ] || die "no device; use .local/android-dev.env (android-local-dev-set-device.sh)"
 
 flavor=$($ADB -s "$serial" shell dumpsys package "$PKG" 2>/dev/null | grep -i versionName | head -1) || true
 echo "mcp-verify: device=$serial pkg=$PKG ($flavor)"
@@ -58,9 +53,11 @@ while [ "$i" -lt 45 ]; do
   sleep 3
   i=$((i + 1))
   if [ "$approved" -eq 0 ]; then
-    if tap_android_ui "$ADB" "$serial" "SEND ONCE" 2>/dev/null \
+    if tap_android_ui "$ADB" "$serial" "Allow once" 2>/dev/null \
+      || tap_android_ui "$ADB" "$serial" "ALLOW ONCE" 2>/dev/null \
+      || tap_android_ui "$ADB" "$serial" "SEND ONCE" 2>/dev/null \
       || tap_android_ui "$ADB" "$serial" "Send once" 2>/dev/null; then
-      ok "tapped Send once"
+      ok "tapped Allow once"
       approved=1
       sleep 3
     fi
@@ -76,7 +73,7 @@ while [ "$i" -lt 45 ]; do
   fi
 done
 
-[ "$approved" -eq 1 ] || die "MCP approval dialog never appeared (model may not have emitted mcp_remote — is Qwen4 loaded?)"
+[ "$approved" -eq 1 ] || die "MCP approval dialog never appeared (model may not have emitted get_current_time — is Qwen4 loaded?)"
 [ "$found_utc" -eq 1 ] || die "no UTC timestamp on screen after approve — tool path incomplete"
 
 ok "local:// MCP end-to-end ($TOOL)"

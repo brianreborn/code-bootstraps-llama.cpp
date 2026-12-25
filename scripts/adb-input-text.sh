@@ -6,21 +6,17 @@
 # Literal percent signs: % -> %%
 #
 #   sh scripts/adb-input-text.sh "What is two times three?"
-#   ADBMCP_ALLOWED_DEVICES=SERIAL sh scripts/adb-input-text.sh "hello world"
+# Device from .local/android-dev.env (see android-local-dev-set-device.sh).
 #
 # Prefer adbmcp type_text when available; it applies the same encoding rules.
 set -eu
+ROOT=$(unset CDPATH; cd -- "$(dirname -- "$0")/.." && pwd)
+. "$ROOT/scripts/lib/android-local-dev.env.sh"
+android_local_dev_load
 die() { echo "adb-input-text: $*" >&2; exit 1; }
-ADB="${ADB_PATH:-$(command -v adb 2>/dev/null || true)}"
-[ -n "$ADB" ] || die "adb not found"
+ADB="${ADB_PATH:-adb}"
 serial="${ADBMCP_ALLOWED_DEVICES:-}"
-if [ -z "$serial" ]; then
-  for line in $($ADB devices 2>/dev/null | sed -n '2,$p'); do
-    set -- $line
-    [ "$2" = device ] && { serial=$1; break; }
-  done
-fi
-[ -n "$serial" ] || die "no device; set ADBMCP_ALLOWED_DEVICES"
+[ -n "$serial" ] || die "no device; use .local/android-dev.env"
 [ $# -ge 1 ] || die "usage: adb-input-text.sh TEXT..."
 
 # Join args with spaces (one string).

@@ -26,6 +26,7 @@ desktop.ini
 .secrets/
 
 # Logs, caches, local env, partial downloads
+.local/
 *.log
 .ccache/
 .env

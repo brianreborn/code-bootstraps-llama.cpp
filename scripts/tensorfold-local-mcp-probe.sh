@@ -2,21 +2,17 @@
 # Critical: verify Chaquopy local_mcp via adb (am start MCP_PROBE → cache/mcp-probe.json).
 # Requires githubDebug with LocalMcpProbe (tensorfold-android main).
 set -eu
-PKG=${ANDROID_PACKAGE:-com.thinkoff.tensorfold.lab}
-ADB="${ADB_PATH:-$(command -v adb 2>/dev/null || true)}"
+ROOT=$(unset CDPATH; cd -- "$(dirname -- "$0")/.." && pwd)
+. "$ROOT/scripts/lib/android-local-dev.env.sh"
+android_local_dev_load
+PKG="${ANDROID_PACKAGE:-com.thinkoff.tensorfold.lab}"
+ADB="${ADB_PATH:-adb}"
 serial="${ADBMCP_ALLOWED_DEVICES:-}"
 
 die() { echo "local-mcp-probe: FAIL — $*" >&2; exit 1; }
 ok() { echo "local-mcp-probe: OK — $*"; }
 
-[ -n "$ADB" ] || die "adb not found"
-if [ -z "$serial" ]; then
-  for line in $($ADB devices 2>/dev/null | sed -n '2,$p'); do
-    set -- $line
-    [ "$2" = device ] && { serial=$1; break; }
-  done
-fi
-[ -n "$serial" ] || die "no device"
+[ -n "$serial" ] || die "no device — copy config/android-dev.local.env.example to .local/android-dev.env or run android-local-dev-set-device.sh"
 
 $ADB -s "$serial" shell am force-stop "$PKG" >/dev/null 2>&1 || true
 $ADB -s "$serial" shell am start -a com.thinkoff.tensorfold.MCP_PROBE \
